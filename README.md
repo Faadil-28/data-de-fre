@@ -1,6 +1,34 @@
-# ExportCheck
+# DataMind with ExportCheck
 
-A pre-load quality check for CSV exports. Give it a known-good file and a new delivery. It identifies missing columns, numeric fields that start receiving text, and increases in blank values before the delivery reaches a warehouse.
+Ask questions about a Snowflake dataset from a React dashboard. FastAPI discovers the table schema, Gemma proposes SQL, SQLGlot checks that the query is read-only and uses allowed tables, and Snowflake returns the rows. ExportCheck compares CSV exports before loading. Open **Sources → Open sample CSV quality report** in the dashboard to see the bundled example without cloud credentials.
+
+## Run DataMind locally
+
+From the repository root using Python 3.12 and Node.js 22:
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+cp .env.example .env
+python -m uvicorn backend.main:app --reload
+```
+
+In a second terminal:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [the dashboard](http://localhost:5173) and choose demo sign-in. The browser sign-in is for local demos. The [API docs](http://127.0.0.1:8000/docs) and sample report work without connecting to a warehouse.
+
+For live questions, fill in your Snowflake account, user and warehouse, plus your Google Gen AI API key and an available Gemma model in the backend `.env`. Restart the API after configuration changes. Set `DATAMIND_DATASET=tpch` to query Snowflake's TPC-H SF1 sample data, or keep `bank_marketing` and load the dataset below. The query role needs read access to the selected dataset.
+
+For Bank Marketing, place `bank-full.csv` from the [UCI Bank Marketing dataset](https://archive.ics.uci.edu/dataset/222/bank+marketing) at `datasets/bank/bank-full.csv`. Validate it locally with `python scripts/load_bank_marketing.py --check-only`. To replace the Bank Marketing table, use a loading role with the required schema, stage, table creation and write privileges, then run `python scripts/load_bank_marketing.py`. The loader compares the staged row count to the source before replacing the target rows.
+
+Run `python -m pytest -q` for the backend, loader and CLI tests. Run `npm run build` from `frontend/` for the dashboard production build.
 
 ## Try the four-row demo
 
@@ -31,4 +59,4 @@ Numeric drift is inferred only when every nonblank baseline value parses as a fi
 
 ## Project background
 
-The [DataMind hackathon project](https://github.com/ZERODAY-2026/Code-Smugglers) loads a marketing dataset into Snowflake. ExportCheck grew out of a question about that workflow: how can an analyst spot a changed supplier export before loading it? The CLI, reporting code, examples, and tests in this directory are a separate implementation. It runs locally using the Python standard library.
+The React dashboard, FastAPI backend, Gemma planner and original Snowflake workflow come from the [Code-Smugglers DataMind hackathon project](https://github.com/ZERODAY-2026/Code-Smugglers). This version adds the standalone ExportCheck CLI, a dashboard link to its sample report, local CSV validation and a verified-row-count step before replacing warehouse data.

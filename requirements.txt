@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+snowflake-connector-python
+python-dotenv
+sqlglot
+pydantic
+google-genai
+pytest
+ucimlrepo
+httpx>=0.27,<1
